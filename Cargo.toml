@@ -1,0 +1,19 @@
+[package]
+name = "procedural"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+fastnoise-lite = { version = "=1.1.1", default-features = false, features = [
+    "f64",
+    "libm",
+] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: node --check test/smoke.mjs
+      - run: rustup toolchain install 1.88.0 --profile minimal --component rustfmt
+      - run: cargo +1.88.0 fmt --check
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: "1.88.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install Rust and Zig
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal --target wasm32v1-none
+          python3 -m pip install --target .tools ziglang==0.14.1
+      - name: Build GMod module
+        run: ZIG=.tools/ziglang/zig scripts/build.sh
+      - name: Test release binary
+        run: node test/smoke.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gmod-procedural-wasm
+          path: dist/procedural.wasm
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish release
+    needs: [check, build]
+    if: github.event_name != 'pull_request' && success()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gmod-procedural-wasm
+          path: release
+      - name: Package
+        id: meta
+        run: |
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          cd release
+          sha256sum procedural.wasm > SHA256SUMS
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.meta.outputs.sha }}
+          name: ${{ steps.meta.outputs.sha }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: release/*

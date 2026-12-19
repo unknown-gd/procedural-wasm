@@ -5,9 +5,10 @@ edition = "2021"
 publish = false
 
 [lib]
-crate-type = ["staticlib"]
+crate-type = ["cdylib"]
 
 [dependencies]
+libm = "0.2"
 fastnoise-lite = { version = "=1.1.1", default-features = false, features = [
     "f64",
     "libm",
@@ -17,3 +18,4 @@ fastnoise-lite = { version = "=1.1.1", default-features = false, features = [
 panic = "abort"
 codegen-units = 1
 lto = true
+strip = true

@@ -38,4 +38,5 @@ name = "procedural"
 version = "0.1.0"
 dependencies = [
  "fastnoise-lite",
+ "libm",
 ]

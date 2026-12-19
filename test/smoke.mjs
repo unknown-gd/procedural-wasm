@@ -53,6 +53,23 @@ for (const [id, [height, density]] of samples.entries()) {
     }
   }
 }
+// Reference values from the original module exercise seed wrapping and the cache.
+const repeating = [
+  -0.2587867357953136, 0.10588553599414549, -0.007229200383292056,
+  -0.5014451443043579, -0.20138724679723788,
+];
+for (const [id, expected] of repeating.entries()) {
+  const field = [-1, id, 256, 3, 0.125, 2, 0.5];
+  assert.equal(run("fill", ...field, -4.25, 2, 0, 1, 1, 1, 1)[0], expected);
+}
+assert.deepEqual(
+  [...run("scatter", -1, 1, 1, 0, -1, -1, 0, 1)],
+  [
+    -0.9129772682208568, -0.9394653982017189, -0.42779313726350665,
+    0.18149913707748055,
+  ],
+);
+
 for (const [count, size, distance] of [
   [16, 4, 0],
   [1, 1, 0],

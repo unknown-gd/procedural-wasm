@@ -1,10 +1,26 @@
 # procedural
 
-A standalone WebAssembly worklet for Dreamwork's seeded noise grids and 2D scatter batches. Each pooled instance owns its output buffer and caches the last permutation. The C module targets WebAssembly MVP with no runtime imports, SIMD, filesystem or JavaScript dependencies.
+A standalone WebAssembly worklet for Dreamwork's seeded noise grids and 2D scatter batches. Each pooled instance owns its output buffer and caches the last permutation. The Rust module targets WebAssembly MVP with no runtime imports, SIMD, filesystem or JavaScript dependencies.
 
 ## Build and test
 
-Use Rust 1.88.0 with the wasm32v1-none target, Zig 0.14.1 and Node.js 22. From this directory run
+With Nix flakes enabled, build and test the module in one command.
+
+```sh
+nix build
+# Output is result/procedural.wasm
+```
+
+For local development, the flake provides Rust 1.88.0, rustfmt, the `wasm32v1-none` target and Node.js 22. Node only runs the Wasm smoke tests.
+
+```sh
+nix develop
+cargo fmt --check
+scripts/build.sh
+node test/smoke.mjs
+```
+
+Without Nix, install Node.js 22 and use rustup.
 
 ```sh
 rustup toolchain install 1.88.0 --profile minimal --target wasm32v1-none
@@ -12,13 +28,7 @@ RUSTUP_TOOLCHAIN=1.88.0 scripts/build.sh
 node test/smoke.mjs
 ```
 
-If Zig is unavailable on PATH, the following installs a local compiler with uv.
-
-```sh
-uv pip install --target .tools ziglang==0.14.1
-ZIG=.tools/ziglang/zig scripts/build.sh
-node test/smoke.mjs
-```
+The build script copies Cargo's release artifact to `dist/procedural.wasm`.
 
 ## FastNoise Lite
 
@@ -44,7 +54,7 @@ Multiple octaves enable fBm. The crate accepts double-precision coordinates and 
 
 ## GitHub builds
 
-The CI workflow runs on pushes to main or master, pull requests and manual dispatch. It checks formatting, builds the locked Rust dependencies and C adapter, tests the final binary and uploads it for 14 days. Successful push and manual runs publish `procedural.wasm` and `SHA256SUMS` under the seven-character commit SHA. Pull requests have read-only permissions and skip publishing.
+The CI workflow runs on pushes to main or master, pull requests and manual dispatch. It checks formatting, builds the Rust module with locked dependencies, tests the final binary and uploads it for 14 days. Successful push and manual runs publish `procedural.wasm` and `SHA256SUMS` under the seven-character commit SHA. Pull requests have read-only permissions and skip publishing.
 
 ## ABI
 

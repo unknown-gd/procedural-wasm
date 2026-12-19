@@ -36,12 +36,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Install Rust and Zig
-        run: |
-          rustup toolchain install 1.88.0 --profile minimal --target wasm32v1-none
-          python3 -m pip install --target .tools ziglang==0.14.1
+      - run: rustup toolchain install 1.88.0 --profile minimal --target wasm32v1-none
       - name: Build GMod module
-        run: ZIG=.tools/ziglang/zig scripts/build.sh
+        run: scripts/build.sh
       - name: Test release binary
         run: node test/smoke.mjs
       - uses: actions/upload-artifact@v7
